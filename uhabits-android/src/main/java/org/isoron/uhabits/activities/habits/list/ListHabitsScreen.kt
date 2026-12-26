@@ -296,6 +296,30 @@ class ListHabitsScreen(
         picker.dismissCurrentAndShow(activity.supportFragmentManager, "picker")
     }
 
+    override fun showCauseInput(current: String, onConfirmed: (String, Boolean) -> Unit) {
+        val input = android.widget.EditText(activity).apply {
+            hint = "Write the cause"
+            setText(current)
+            setSelection(text.length)
+        }
+        val dialog = android.app.AlertDialog.Builder(activity)
+            .setTitle("Cause")
+            .setView(input)
+            .setPositiveButton("Save") { _, _ ->
+                onConfirmed(input.text.toString().trim(), false)
+            }
+            .setNeutralButton("Save + mark empty ✕") { _, _ ->
+                onConfirmed(input.text.toString().trim(), true)
+            }
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.window?.setSoftInputMode(
+            android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+        )
+        input.requestFocus()
+        dialog.show()
+    }
+
     override fun showCategoryInput(current: String, onConfirmed: (String) -> Unit) {
         val fm = (context as AppCompatActivity).supportFragmentManager
         val dialog = CategoryDialog()

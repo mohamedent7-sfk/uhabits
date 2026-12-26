@@ -18,6 +18,8 @@
  */
 package org.isoron.uhabits.core.ui.screens.habits.list
 
+import org.isoron.uhabits.core.models.Habit
+import org.isoron.uhabits.core.models.Entry
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.io.UserFile
 import org.isoron.platform.time.LocalDate
@@ -54,13 +56,36 @@ open class ListHabitsBehavior(
         screen.showHabitScreen(habitId)
     }
 
+    /** Marks every unrecorded habit of this Cause habit's group as not done. */
+    private fun markEmptyAsMissed(cause: Habit, date: LocalDate) {
+        val all = habitList.toList()
+        all.filter {
+            !it.isArchived && !it.isCauseHabit() && causeHabitFor(it, all)?.id == cause.id &&
+                it.computedEntries.get(date).value == Entry.UNKNOWN
+        }.forEach {
+            val notes = it.computedEntries.get(date).notes
+            commandRunner.run(CreateRepetitionCommand(habitList, it, date, Entry.NO, notes))
+        }
+    }
+
     open fun onEdit(habitId: Long, date: LocalDate, x: Float, y: Float) {
         val habit = habitList.getById(habitId) ?: return
         val entry = habit.computedEntries.get(date)
-        if (habit.type == HabitType.NUMERICAL) {
+        if (habit.isCauseHabit()) {
+            screen.showCauseInput(entry.notes) { text, markEmpty ->
+                val value = if (entry.value < 0) 0 else entry.value
+                commandRunner.run(CreateRepetitionCommand(habitList, habit, date, value, text))
+                if (markEmpty) markEmptyAsMissed(habit, date)
+            }
+        } else if (habit.type == HabitType.NUMERICAL) {
             val oldValue = entry.value.toDouble() / 1000
             screen.showNumberPopup(oldValue, entry.notes) { newValue: Double, newNotes: String ->
-                val value = (newValue * 1000).roundToInt()
+                val taggedNow = newNotes.startsWith("@") && newNotes != entry.notes
+                val value = if (taggedNow && newValue <= 0) {
+                    (habit.targetValue * 1000).roundToInt()
+                } else {
+                    (newValue * 1000).roundToInt()
+                }
                 if (newValue != oldValue && habit.targetType == AT_LEAST) {
                     screen.showConfetti(habit.color, x, y)
                 }
@@ -170,6 +195,7 @@ open class ListHabitsBehavior(
     }
 
     interface Screen {
+        fun showCauseInput(current: String, onConfirmed: (String, Boolean) -> Unit) {}
         fun showCategoryInput(current: String, onConfirmed: (String) -> Unit)
         fun showHabitScreen(habitId: Long)
         fun showIntroScreen()

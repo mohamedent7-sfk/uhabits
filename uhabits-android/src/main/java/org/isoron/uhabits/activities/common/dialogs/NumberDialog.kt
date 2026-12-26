@@ -67,7 +67,10 @@ class NumberDialog : AppCompatDialogFragment() {
             }
             return@setOnKeyListener false
         }
-        view.addDoneAtRow { save() }
+        view.addDoneAtRow(onNotDone = {
+            view.value.setText("0")
+            save()
+        }) { save() }
         view.saveBtn.setOnClickListener {
             save()
         }

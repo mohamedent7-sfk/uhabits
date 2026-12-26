@@ -8,7 +8,7 @@ import org.isoron.uhabits.databinding.CheckmarkPopupBinding
 import org.isoron.uhabits.utils.dp
 
 /** Adds "done at another time" buttons; the choice is stored as an @tag in the note. */
-fun CheckmarkPopupBinding.addDoneAtRow(onPick: () -> Unit) {
+fun CheckmarkPopupBinding.addDoneAtRow(onNotDone: (() -> Unit)? = null, onPick: () -> Unit) {
     val context = root.context
     val row = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -29,6 +29,16 @@ fun CheckmarkPopupBinding.addDoneAtRow(onPick: () -> Unit) {
             }
         }
         row.addView(chip, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+    }
+    if (onNotDone != null) {
+        val cross = TextView(context).apply {
+            text = "✕"
+            textSize = 18f
+            gravity = Gravity.CENTER
+            setTextColor(android.graphics.Color.rgb(255, 138, 128))
+            setOnClickListener { onNotDone() }
+        }
+        row.addView(cross, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
     }
     container.addView(row, LinearLayout.LayoutParams(root.dp(260f).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
 }

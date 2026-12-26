@@ -200,6 +200,17 @@ class NumberButtonView(
                 }
                 return
             }
+            val notDone = state.value == 0.0 && !state.completed && !state.isCause
+            if (notDone) {
+                if (extra.cause.isEmpty()) {
+                    drawMissedMark(canvas, width / 2f, height / 2f, em)
+                    drawNotesIndicator(pNotesIndicator, canvas, state.color, em, state.notes)
+                } else {
+                    drawMissedMark(canvas, width / 2f, height * 0.36f, em * 0.75f)
+                    drawCause(canvas, extra, width.toFloat(), height.toFloat(), em)
+                }
+                return
+            }
             if (extra.cause.isNotEmpty()) {
                 // a Cause habit shows only its text; a missed habit keeps its number above it
                 if (!extra.isCauseOnly(state)) {
