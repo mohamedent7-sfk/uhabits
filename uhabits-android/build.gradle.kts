@@ -80,6 +80,7 @@ android {
         }
 
         debug {
+            applicationIdSuffix = ".mine"
             enableUnitTestCoverage = true
         }
     }
