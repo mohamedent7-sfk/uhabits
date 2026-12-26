@@ -28,8 +28,8 @@
         android:name=".HabitsApplication"
         android:allowBackup="true"
         android:backupAgent=".HabitsBackupAgent"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/main_activity_title"
+        android:icon="@mipmap/ic_mohabits"
+        android:label="MoHabits"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/AppBaseTheme">
@@ -49,16 +49,16 @@
         <activity
             android:name=".activities.habits.list.ListHabitsActivity"
             android:exported="true"
-            android:label="@string/main_activity_title"
+            android:label="MoHabits"
             android:launchMode="singleTop" />
 
         <activity-alias
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/main_activity_title"
+            android:label="MoHabits"
             android:launchMode="singleTop"
             android:targetActivity=".activities.habits.list.ListHabitsActivity">
-            <intent-filter android:label="@string/main_activity_title">
+            <intent-filter android:label="MoHabits">
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>

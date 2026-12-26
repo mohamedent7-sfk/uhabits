@@ -99,7 +99,7 @@ class ListHabitsRootView(
         }
         rootView.setupToolbar(
             toolbar = tbar,
-            title = resources.getString(R.string.main_activity_title),
+            title = "MoHabits",
             color = PaletteColor(17),
             displayHomeAsUpEnabled = false,
             theme = currentTheme()
