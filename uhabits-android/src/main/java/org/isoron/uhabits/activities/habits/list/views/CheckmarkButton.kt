@@ -172,6 +172,16 @@ class CheckmarkButtonView(
 
             val label = resources.getString(id)
             val em = paint.measureText("m")
+            if (state.value == YES_MANUAL) {
+                drawDoneMark(canvas, state.color, width / 2f, height / 2f, em)
+                drawNotesIndicator(pNotesIndicator, canvas, state.color, em, state.notes)
+                return
+            }
+            if (state.value == NO) {
+                drawMissedMark(canvas, width / 2f, height / 2f, em)
+                drawNotesIndicator(pNotesIndicator, canvas, state.color, em, state.notes)
+                return
+            }
 
             rect.set(0f, 0f, width.toFloat(), height.toFloat())
             rect.offset(0f, 0.4f * em)

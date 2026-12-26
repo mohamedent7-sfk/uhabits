@@ -46,7 +46,9 @@ data class NumberButtonState(
     val completed: Boolean,
     val units: String,
     val notes: String
-)
+) {
+    var exact: Boolean = false
+}
 
 private val BOLD_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.BOLD)
 private val NORMAL_TYPEFACE = Typeface.create("sans-serif-condensed", Typeface.NORMAL)
@@ -181,6 +183,15 @@ class NumberButtonView(
             }
 
             pNumber.textSize = textSize
+            if (state.exact) {
+                drawDoneMark(canvas, state.color, width / 2f, height / 2f, em)
+                drawNotesIndicator(pNotesIndicator, canvas, state.color, em, state.notes)
+                return
+            }
+            if (state.value > 0 && state.value != Entry.SKIP.toDouble() / 1000) {
+                val dy = if (state.units.isBlank()) 0f else -0.35f * em
+                drawPill(canvas, activeColor, state.completed, width / 2f, height / 2f + dy, em)
+            }
             pNumber.color = activeColor
             pNumber.typeface = typeface
             pUnit.color = activeColor

@@ -33,7 +33,9 @@ data class NumberPanelState(
     val units: String,
     val notes: List<String>,
     val buttonCount: Int
-)
+) {
+    var exact: List<Boolean> = emptyList()
+}
 
 class NumberPanelView(
     @ActivityContext context: Context,
@@ -89,7 +91,7 @@ class NumberPanelView(
                         index + dataOffset < state.notes.size -> state.notes[index + dataOffset]
                         else -> ""
                     }
-                )
+                ).also { it.exact = state.exact.getOrElse(index + dataOffset) { false } }
             )
             button.onEdit = { onEdit(date) }
         }

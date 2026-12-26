@@ -76,7 +76,7 @@ class HabitCardView(
         val r = newState.record
         val c = getActiveColor(r)
         label.apply {
-            text = r.name
+            text = if (r.tally.isEmpty()) r.name else "${r.name}  ${r.tally}"
             setTextColor(c)
         }
         scoreRing.apply {
@@ -101,7 +101,7 @@ class HabitCardView(
                 r.unit,
                 r.notes,
                 newState.buttonCount
-            )
+            ).also { it.exact = r.exact }
         )
         setSelected(newState.selected)
     }

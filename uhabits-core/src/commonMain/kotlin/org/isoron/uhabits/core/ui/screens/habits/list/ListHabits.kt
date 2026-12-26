@@ -19,6 +19,7 @@
 package org.isoron.uhabits.core.ui.screens.habits.list
 
 import org.isoron.platform.time.getToday
+import org.isoron.uhabits.core.models.Entry
 import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.HabitList.Order
 import org.isoron.uhabits.core.models.HabitMatcher
@@ -55,6 +56,19 @@ object ListHabitsPresenter {
             val id = habit.id ?: continue
             val score = habit.scores[today].value
             val entries = habit.computedEntries.getByInterval(dateFrom, today)
+            // days since Friday, today included
+            val sinceFriday = (today.dayOfWeek.daysSinceSunday + 2) % 7
+            val week = habit.computedEntries
+                .getByInterval(today.minus(sinceFriday), today)
+                .filter { it.value != Entry.SKIP }
+            val done = week.count {
+                if (habit.isNumerical) {
+                    it.completed
+                } else {
+                    it.value == Entry.YES_MANUAL || it.value == Entry.YES_AUTO
+                }
+            }
+            val target = (habit.targetValue * 1000).toInt()
             items.add(
                 HabitCardState(
                     id = id,
@@ -68,7 +82,10 @@ object ListHabitsPresenter {
                     completed = entries.map { it.completed },
                     notes = entries.map { it.notes },
                     category = habit.category
-                )
+                ).also { card ->
+                    card.tally = "$done/${week.size}"
+                    if (habit.isNumerical) card.exact = entries.map { it.value == target }
+                }
             )
         }
         return ListHabitsState(
@@ -95,4 +112,7 @@ data class HabitCardState(
     val completed: List<Boolean>,
     val notes: List<String>,
     val category: String
-)
+) {
+    var tally: String = ""
+    var exact: List<Boolean> = emptyList()
+}
