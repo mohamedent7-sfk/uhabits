@@ -20,6 +20,7 @@
 package org.isoron.uhabits.activities.habits.list.views
 
 import android.content.Context
+import org.isoron.uhabits.core.ui.screens.habits.list.CellExtra
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
@@ -35,6 +36,8 @@ data class NumberPanelState(
     val buttonCount: Int
 ) {
     var exact: List<Boolean> = emptyList()
+    var extras: List<CellExtra> = emptyList()
+    var isCause: Boolean = false
 }
 
 class NumberPanelView(
@@ -91,7 +94,11 @@ class NumberPanelView(
                         index + dataOffset < state.notes.size -> state.notes[index + dataOffset]
                         else -> ""
                     }
-                ).also { it.exact = state.exact.getOrElse(index + dataOffset) { false } }
+                ).also {
+                    it.isCause = state.isCause
+                    it.exact = state.exact.getOrElse(index + dataOffset) { false }
+                    it.extra = state.extras.getOrElse(index + dataOffset) { CellExtra() }
+                }
             )
             button.onEdit = { onEdit(date) }
         }

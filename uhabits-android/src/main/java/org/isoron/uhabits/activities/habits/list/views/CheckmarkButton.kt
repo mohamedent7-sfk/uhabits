@@ -20,6 +20,7 @@
 package org.isoron.uhabits.activities.habits.list.views
 
 import android.content.Context
+import org.isoron.uhabits.core.ui.screens.habits.list.CellExtra
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -48,7 +49,9 @@ data class CheckmarkButtonState(
     val color: Int,
     val value: Int,
     val notes: String
-)
+) {
+    var extra = CellExtra()
+}
 
 class CheckmarkButtonView(
     context: Context,
@@ -172,6 +175,16 @@ class CheckmarkButtonView(
 
             val label = resources.getString(id)
             val em = paint.measureText("m")
+            val extra = state.extra
+            if (extra.doneAt.isNotEmpty() && (state.value == YES_MANUAL || state.value == YES_AUTO)) {
+                drawDoneElsewhere(canvas, extra.doneAt, width.toFloat(), height.toFloat(), em)
+                return
+            }
+            if (state.value == NO && extra.cause.isNotEmpty()) {
+                drawMissedMark(canvas, width / 2f, height * 0.36f, em * 0.75f)
+                drawCause(canvas, extra, width.toFloat(), height.toFloat(), em)
+                return
+            }
             if (state.value == YES_MANUAL) {
                 drawDoneMark(canvas, state.color, width / 2f, height / 2f, em)
                 drawNotesIndicator(pNotesIndicator, canvas, state.color, em, state.notes)

@@ -76,6 +76,7 @@ class CheckmarkDialog : AppCompatDialogFragment() {
             onToggle(v, notes)
             requireDialog().dismiss()
         }
+        view.addDoneAtRow { onClick(YES_MANUAL) }
         view.yesBtn.setOnClickListener { onClick(YES_MANUAL) }
         view.noBtn.setOnClickListener { onClick(NO) }
         view.skipBtn.setOnClickListener { onClick(SKIP) }

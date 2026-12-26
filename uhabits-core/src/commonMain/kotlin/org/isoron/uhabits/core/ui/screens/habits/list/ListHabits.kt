@@ -83,6 +83,7 @@ object ListHabitsPresenter {
                     notes = entries.map { it.notes },
                     category = habit.category
                 ).also { card ->
+                    card.extras = cellExtras(habit, allHabits.toList(), today, checkmarkCount)
                     card.tally = "$done/${week.size}"
                     if (habit.isNumerical) card.exact = entries.map { it.value == target }
                 }
@@ -115,4 +116,5 @@ data class HabitCardState(
 ) {
     var tally: String = ""
     var exact: List<Boolean> = emptyList()
+    var extras: List<CellExtra> = emptyList()
 }

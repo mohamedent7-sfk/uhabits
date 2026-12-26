@@ -20,6 +20,7 @@
 package org.isoron.uhabits.activities.habits.list.views
 
 import android.content.Context
+import org.isoron.uhabits.core.ui.screens.habits.list.CellExtra
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.time.LocalDate
 import org.isoron.platform.time.getToday
@@ -32,7 +33,9 @@ data class CheckmarkPanelState(
     val color: Int,
     val notes: List<String>,
     val buttonCount: Int
-)
+) {
+    var extras: List<CellExtra> = emptyList()
+}
 
 class CheckmarkPanelView(
     context: Context,
@@ -89,7 +92,7 @@ class CheckmarkPanelView(
                         index + dataOffset < state.notes.size -> state.notes[index + dataOffset]
                         else -> ""
                     }
-                )
+                ).also { it.extra = state.extras.getOrElse(index + dataOffset) { CellExtra() } }
             )
             button.onToggle = { value, notes -> onToggle(date, value, notes) }
             button.onEdit = { onEdit(date) }
