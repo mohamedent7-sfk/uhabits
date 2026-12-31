@@ -69,13 +69,26 @@ class HabitCardListAdapter(
 
     private var items: MutableList<HabitCardState> = mutableListOf()
     private var rows: MutableList<Row> = mutableListOf()
-    private val categoryIds = HashMap<String, Long>()
-    private var nextCategoryId = CATEGORY_ID_BASE
+
+    /** Category chosen in the chip bar, null shows every habit. */
+    var category: String? = null
+        set(value) {
+            field = value
+            rows = buildRows(items).toMutableList()
+            notifyDataSetChanged()
+            observable.notifyListeners()
+        }
+
+    /** The chosen category, if any habit still belongs to it. */
+    val shownCategory: String?
+        get() = category?.takeIf { chosen -> items.any { it.category == chosen } }
+
+    val cards: List<HabitCardState>
+        get() = items
 
     companion object {
         const val VIEW_TYPE_HABIT = 0
         const val VIEW_TYPE_CATEGORY = 1
-        private const val CATEGORY_ID_BASE = 1L shl 62
     }
 
     private var isDragging = false
@@ -108,28 +121,10 @@ class HabitCardListAdapter(
         observable.notifyListeners()
     }
 
+    // The chips above the list take the place of category headers.
     private fun buildRows(habits: List<HabitCardState>): List<Row> {
-        if (habits.isEmpty()) return emptyList()
-        val built = mutableListOf<Row>()
-        var lastHeader: String? = null
-        habits.forEach { card ->
-            val cat = card.category
-            if (cat.isNotBlank() && cat != lastHeader) {
-                built.add(Row.Category(categoryIdFor(cat), cat))
-                lastHeader = cat
-            }
-            built.add(Row.Habit(card))
-        }
-        return built
-    }
-
-    private fun categoryIdFor(category: String): Long {
-        val existing = categoryIds[category]
-        if (existing != null) return existing
-        val id = nextCategoryId
-        nextCategoryId++
-        categoryIds[category] = id
-        return id
+        val chosen = shownCategory
+        return habits.filter { chosen == null || it.category == chosen }.map { Row.Habit(it) }
     }
 
     fun habitAt(position: Int): HabitCardState? {
@@ -321,14 +316,8 @@ class HabitCardListAdapter(
         if (habitCount < 2) return null
         val k = rows.indexOfFirst { it is Row.Habit && it.card.id == id }
         if (k < 0) return null
-        var targetCategory = ""
-        for (i in (k - 1) downTo 0) {
-            val row = rows[i]
-            if (row is Row.Category) {
-                targetCategory = row.title
-                break
-            }
-        }
+        // Moving a habit never changes the category it is in.
+        val targetCategory = (rows[k] as Row.Habit).card.category
         val above = rows.getOrNull(k - 1)
         val below = rows.getOrNull(k + 1)
         return when {

@@ -20,7 +20,12 @@
 package org.isoron.uhabits.activities.habits.list.views
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.PointF
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
 import android.graphics.text.LineBreaker.BREAK_STRATEGY_BALANCED
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
@@ -34,6 +39,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import me.tatarka.inject.annotations.Inject
 import org.isoron.platform.gui.toInt
@@ -256,12 +262,24 @@ class HabitCardView(
         Handler().postDelayed({ background.state = intArrayOf() }, 25)
     }
 
+    // Neon card: a faint wash and a glowing edge in the habit's color.
     private fun updateBackground(isSelected: Boolean) {
-        val background = when (isSelected) {
-            true -> R.drawable.selected_box
-            false -> R.drawable.ripple
+        val color = state?.record?.let { getActiveColor(it) } ?: sres.getColor(R.attr.contrast60)
+        val base = sres.getColor(R.attr.cardBgColor)
+        fun layer(fill: Int, width: Float, stroke: Int) = GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(12f)
+            setStroke(dp(width).toInt(), stroke)
         }
-        innerFrame.setBackgroundResource(background)
+        val fill = ColorUtils.blendARGB(base, color, if (isSelected) 0.35f else 0.10f)
+        val card = LayerDrawable(
+            arrayOf(
+                layer(fill, 4f, ColorUtils.setAlphaComponent(color, 50)),
+                layer(Color.TRANSPARENT, 1.2f, if (isSelected) Color.WHITE else color)
+            )
+        )
+        val ripple = ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 90))
+        innerFrame.background = RippleDrawable(ripple, card, null)
     }
 
     companion object {

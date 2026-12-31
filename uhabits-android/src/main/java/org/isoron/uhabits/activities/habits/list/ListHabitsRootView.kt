@@ -24,10 +24,14 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import me.tatarka.inject.annotations.Inject
+import nl.dionsegijn.konfetti.core.Party
+import nl.dionsegijn.konfetti.core.Position
+import nl.dionsegijn.konfetti.core.emitter.Emitter
 import nl.dionsegijn.konfetti.xml.KonfettiView
 import org.isoron.uhabits.R
 import org.isoron.uhabits.activities.common.views.ScrollableChart
 import org.isoron.uhabits.activities.common.views.TaskProgressBar
+import org.isoron.uhabits.activities.habits.list.views.CategoryBar
 import org.isoron.uhabits.activities.habits.list.views.EmptyListView
 import org.isoron.uhabits.activities.habits.list.views.EmptyListViewState
 import org.isoron.uhabits.activities.habits.list.views.EmptyMode
@@ -37,6 +41,8 @@ import org.isoron.uhabits.activities.habits.list.views.HabitCardListViewFactory
 import org.isoron.uhabits.activities.habits.list.views.HeaderState
 import org.isoron.uhabits.activities.habits.list.views.HeaderView
 import org.isoron.uhabits.activities.habits.list.views.HintView
+import org.isoron.uhabits.core.commands.CommandRunner
+import org.isoron.uhabits.core.models.HabitList
 import org.isoron.uhabits.core.models.ModelObservable
 import org.isoron.uhabits.core.models.PaletteColor
 import org.isoron.uhabits.core.preferences.Preferences
@@ -54,6 +60,7 @@ import org.isoron.uhabits.utils.dim
 import org.isoron.uhabits.utils.dp
 import org.isoron.uhabits.utils.setupToolbar
 import org.isoron.uhabits.utils.sres
+import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.min
 
@@ -68,6 +75,8 @@ class ListHabitsRootView(
     midnightTimer: MidnightTimer,
     runner: TaskRunner,
     private val listAdapter: HabitCardListAdapter,
+    allHabits: HabitList,
+    commandRunner: CommandRunner,
     habitCardListViewFactory: HabitCardListViewFactory
 ) : FrameLayout(context), ModelObservable.Listener {
 
@@ -81,6 +90,9 @@ class ListHabitsRootView(
     val hintView: HintView
     val header = HeaderView(context, preferences, midnightTimer)
 
+    private val categoryBar =
+        CategoryBar(context, listAdapter, allHabits, commandRunner) { celebrate() }
+
     init {
         val hints = resources.getStringArray(R.array.hints)
         hintView = HintView(context, hintPresenterFactory.create(hints))
@@ -89,7 +101,8 @@ class ListHabitsRootView(
             background = sres.getDrawable(R.attr.windowBackgroundColor)
             addAtTop(konfettiView)
             addAtTop(tbar)
-            addBelow(header, tbar)
+            addBelow(categoryBar, tbar)
+            addBelow(header, categoryBar)
             addBelow(listView, header, height = MATCH_PARENT)
             addBelow(llEmpty, header, height = MATCH_PARENT)
             addBelow(progressBar, header) {
@@ -108,7 +121,22 @@ class ListHabitsRootView(
         listAdapter.setListView(listView)
     }
 
+    private fun celebrate() {
+        konfettiView.start(
+            Party(
+                speed = 0f,
+                maxSpeed = 40f,
+                damping = 0.9f,
+                spread = 360,
+                colors = listOf(0x00E5FF, 0xFF4FD8, 0x39FF88, 0xFFB020),
+                position = Position.Relative(0.5, 0.35),
+                emitter = Emitter(duration = 150, TimeUnit.MILLISECONDS).max(150)
+            )
+        )
+    }
+
     override fun onModelChange() {
+        categoryBar.render()
         updateEmptyView()
     }
 
